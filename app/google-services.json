@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "400886445200",
+    "project_id": "monitoringapp-de49a",
+    "storage_bucket": "monitoringapp-de49a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:400886445200:android:d431d2ac289420526b5415",
+        "android_client_info": {
+          "package_name": "com.example.monitoring_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsmkSrKGWQ9-963wCqFsDbcQ4IdUr6Acw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
