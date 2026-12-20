@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.monitoring_app"
+    namespace = "mk.ukim.finki.monitoring_app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.monitoring_app"
+        applicationId = "mk.ukim.finki.monitoring_app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -52,4 +52,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(project(":core:designsystem"))
+    implementation("androidx.core:core-splashscreen:1.0.1")
 }

@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "monitoring-app"
 include(":app")
- 
+include(":core:designsystem")
