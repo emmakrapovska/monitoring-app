@@ -4,54 +4,112 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.coroutines.delay
-import mk.ukim.finki.blizu.core.designsystem.FinkiDimens
-import mk.ukim.finki.blizu.core.designsystem.FinkiPrimaryButton
-import mk.ukim.finki.blizu.core.designsystem.FinkiSplashScreen
 import mk.ukim.finki.blizu.core.designsystem.FinkiTheme
+import mk.ukim.finki.monitoring_app.ui.components.ScreenRoute
+import mk.ukim.finki.monitoring_app.ui.screens.*
+
+enum class AppScreen {
+    Splash,
+    Login,
+    Register,
+    CameraPermission,
+    Home,
+    Live,
+    Summary,
+    Result,
+    History,
+    Profile,
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()                       // 1. системски splash, ПРЕД super.onCreate
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FinkiTheme {                            // 2. FINKI темата наместо онаа од шаблонот
-                var ready by remember { mutableStateOf(false) }
+            var darkTheme by remember { mutableStateOf(false) }
+
+            FinkiTheme(darkTheme = darkTheme) {
+                var currentScreen by remember { mutableStateOf(AppScreen.Splash) }
+                var bottomRoute by remember { mutableStateOf(ScreenRoute.Home) }
+
                 LaunchedEffect(Unit) {
-                    delay(1500)                     // привремено, додека нема вистинско вчитување
-                    ready = true
+                    delay(1500)
+                    currentScreen = AppScreen.Login
                 }
 
-                if (!ready) {
-                    FinkiSplashScreen(moduleName = "Тука сме за Вас.")   // 3. splash од PDF-от
-                } else {
-                    PocetenEkran()
+                when (currentScreen) {
+                    AppScreen.Splash -> SplashScreen(
+                        onTimeout = { currentScreen = AppScreen.Login }
+                    )
+                    AppScreen.Login -> LoginScreen(
+                        onLoginSuccess = { currentScreen = AppScreen.CameraPermission },
+                        onNavigateRegister = { currentScreen = AppScreen.Register }
+                    )
+                    AppScreen.Register -> RegisterScreen(
+                        onRegisterSuccess = { currentScreen = AppScreen.Home },
+                        onNavigateLogin = { currentScreen = AppScreen.Login }
+                    )
+                    AppScreen.CameraPermission -> CameraPermissionScreen(
+                        onRequestPermission = { currentScreen = AppScreen.Home },
+                        onSkip = { currentScreen = AppScreen.Home },
+                        onBack = { currentScreen = AppScreen.Login }
+                    )
+                    AppScreen.Home -> HomeScreen(
+                        currentRoute = bottomRoute,
+                        onRouteSelected = { route ->
+                            bottomRoute = route
+                            when (route) {
+                                ScreenRoute.Home -> currentScreen = AppScreen.Home
+                                ScreenRoute.History -> currentScreen = AppScreen.History
+                                ScreenRoute.Profile -> currentScreen = AppScreen.Profile
+                            }
+                        },
+                        onNavigateLive = { currentScreen = AppScreen.Live },
+                        onNavigateHistory = { currentScreen = AppScreen.History; bottomRoute = ScreenRoute.History },
+                        onNavigateSettings = { currentScreen = AppScreen.Profile; bottomRoute = ScreenRoute.Profile }
+                    )
+                    AppScreen.Live -> LivePreviewScreen(
+                        onStopLive = { currentScreen = AppScreen.Summary }
+                    )
+                    AppScreen.Summary -> SummaryScreen(
+                        onDone = { currentScreen = AppScreen.Home; bottomRoute = ScreenRoute.Home },
+                        onBack = { currentScreen = AppScreen.Live }
+                    )
+                    AppScreen.Result -> ResultScreen(
+                        onDone = { currentScreen = AppScreen.Home; bottomRoute = ScreenRoute.Home },
+                        onBack = { currentScreen = AppScreen.History; bottomRoute = ScreenRoute.History }
+                    )
+                    AppScreen.History -> HistoryScreen(
+                        currentRoute = bottomRoute,
+                        onRouteSelected = { route ->
+                            bottomRoute = route
+                            when (route) {
+                                ScreenRoute.Home -> currentScreen = AppScreen.Home
+                                ScreenRoute.History -> currentScreen = AppScreen.History
+                                ScreenRoute.Profile -> currentScreen = AppScreen.Profile
+                            }
+                        },
+                        onViewDetail = { currentScreen = AppScreen.Result }
+                    )
+                    AppScreen.Profile -> ProfileSettingsScreen(
+                        currentRoute = bottomRoute,
+                        onRouteSelected = { route ->
+                            bottomRoute = route
+                            when (route) {
+                                ScreenRoute.Home -> currentScreen = AppScreen.Home
+                                ScreenRoute.History -> currentScreen = AppScreen.History
+                                ScreenRoute.Profile -> currentScreen = AppScreen.Profile
+                            }
+                        },
+                        darkTheme = darkTheme,
+                        onDarkThemeChange = { darkTheme = it },
+                        onLogout = { currentScreen = AppScreen.Login }
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-fun PocetenEkran() {
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .padding(innerPadding)
-                .padding(FinkiDimens.Space4)
-        ) {
-            Text("Здраво од Тим 3", style = MaterialTheme.typography.headlineMedium)
-            FinkiPrimaryButton(text = "Проба", onClick = { })
         }
     }
 }
